@@ -1,12 +1,35 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+import {
+  Controller,
+  DefaultValuePipe,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { UsersServices } from './users.service';
 
 @Controller('users')
 export class UsersController {
   @Get()
-  getUsers() {
+  getUsers(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('page', new DefaultValuePipe(10), ParseIntPipe) page: number,
+    @Query('gender') gender?: string,
+  ) {
     const usersService = new UsersServices();
-    return usersService.getAllUsers();
+    let users = usersService.getAllUsers();
+
+    if (gender) {
+      users = users.filter((u) => u.gender === gender);
+    }
+
+    // Pagination logic
+    const start = (page - 1) * limit;
+    const end = start + limit;
+
+    return users.slice(start, end);
   }
 
   @Post()
@@ -24,8 +47,8 @@ export class UsersController {
   }
 
   @Get(':id')
-  getUserById(@Param('id') id: any) {
+  getUserById(@Param('id', ParseIntPipe) id: any) {
     const usersService = new UsersServices();
-    return usersService.getUserById(+id);
+    return usersService.getUserById(id);
   }
 }

@@ -8,6 +8,7 @@ export class UsersServices {
   }[] = [
     { id: 1, name: 'john', age: 25, gender: 'male', isMarried: false },
     { id: 2, name: 'johnny', age: 25, gender: 'male', isMarried: false },
+    { id: 3, name: 'jane', age: 25, gender: 'female', isMarried: false },
   ];
 
   getAllUsers() {
